@@ -1,0 +1,9 @@
+USE ecommerce_db;
+
+
+LOAD DATA LOCAL INFILE 'C:\Users\PC\Documents\project cv'
+INTO TABLE sales
+FIELDS TERMINATED BY ','
+ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;

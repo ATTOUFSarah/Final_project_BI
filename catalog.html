@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Product Catalogue</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-dark: #534AB7;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --pink: #D4537E;
+    --pink-light: #FBEAF0;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --bg: #f7f6fb;
+    --surface: #ffffff;
+    --text: #1a1830;
+    --muted: #7b7898;
+    --border: rgba(127,119,221,0.15);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .header-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .header-title span {
+    color: var(--purple);
+  }
+
+  /* ── KPI strip ── */
+  .kpi-strip {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--purple-light);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    flex: 1;
+    min-width: 110px;
+  }
+  .kpi-label { font-size: 10px; color: var(--purple-dark); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+  .kpi-val { font-size: 17px; font-weight: 600; color: var(--purple-dark); }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 160px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    stroke: var(--muted);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  input[type=text], select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input[type=text] { padding-left: 32px; width: 100%; }
+  input[type=text]:focus, select:focus { border-color: var(--purple); }
+  select { cursor: pointer; }
+
+  /* ── Category pills ── */
+  .pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 0 24px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .pill {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pill:hover { border-color: var(--purple); color: var(--purple); }
+  .pill.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  /* ── Grid ── */
+  .main { padding: 20px 24px; }
+  .count-bar { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .18s, box-shadow .18s, border-color .18s;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(127,119,221,0.13);
+    border-color: rgba(127,119,221,0.35);
+  }
+
+  /* image area */
+  .card-img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    background: var(--purple-light);
+    display: block;
+  }
+  .card-img-placeholder {
+    width: 100%;
+    height: 140px;
+    background: var(--purple-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--purple);
+  }
+  .card-img-placeholder svg {
+    width: 32px; height: 32px;
+    stroke: var(--purple);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .5;
+  }
+  .card-img-placeholder span { font-size: 11px; opacity: .5; }
+
+  .card-body { padding: 12px 14px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .card-name { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.35; flex: 1; }
+
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; font-weight: 500; }
+  .badge-Home\.Decor, .badge-HomeDecor  { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-Kitchen     { background: var(--teal-light); color: var(--teal); }
+  .badge-Accessories { background: var(--pink-light); color: var(--pink); }
+  .badge-Toys        { background: var(--amber-light); color: var(--amber); }
+  .badge-Stationery  { background: var(--blue-light); color: var(--blue); }
+
+  .card-rev { font-size: 19px; font-weight: 600; color: var(--purple-dark); }
+  .card-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 10px; }
+  .bar-wrap { height: 3px; background: var(--purple-light); border-radius: 2px; margin-top: 4px; }
+  .bar-fill { height: 3px; border-radius: 2px; background: var(--purple); }
+
+  /* modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(20,17,50,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    max-width: 420px;
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+    animation: pop .2s ease;
+  }
+  @keyframes pop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background: var(--purple-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-img img { width: 100%; height: 200px; object-fit: cover; }
+  .modal-img-placeholder {
+    width: 100%;
+    height: 200px;
+    background: var(--purple-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-img-placeholder svg { width: 48px; height: 48px; stroke: var(--purple); fill: none; stroke-width: 1.5; opacity: .4; }
+  .modal-body { padding: 20px; }
+  .modal-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .modal-cat { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .modal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .modal-stat { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .modal-stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+  .modal-stat-val { font-size: 18px; font-weight: 600; color: var(--purple-dark); }
+  .modal-close {
+    display: block; width: 100%; padding: 11px;
+    background: var(--purple); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer;
+  }
+  .modal-close:hover { background: var(--purple-dark); }
+
+  .no-results { text-align: center; padding: 3rem; color: var(--muted); font-size: 14px; }
+
+  /* ── NOTE for Power BI import ── */
+  .pbi-note {
+    background: var(--amber-light);
+    border-left: 3px solid var(--amber);
+    padding: 10px 14px;
+    font-size: 11.5px;
+    color: #5a3c00;
+    margin: 0 24px 14px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-title">Product <span>Catalogue</span></div>
+    <select id="sort" onchange="render()">
+      <option value="rev">↓ Revenue</option>
+      <option value="price">↓ Unit price</option>
+      <option value="orders">↓ Orders</option>
+      <option value="name">A → Z</option>
+    </select>
+  </div>
+  <div class="kpi-strip" id="kpi-strip"></div>
+  <div class="controls">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Search products…" oninput="render()"/>
+    </div>
+  </div>
+</div>
+
+<!-- PILLS -->
+<div class="pills" id="pills"></div>
+
+
+
+<!-- MAIN -->
+<div class="main">
+  <div class="count-bar" id="count-bar"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div id="modal-img-wrap"></div>
+    <div class="modal-body">
+      <div class="modal-name" id="modal-name"></div>
+      <div class="modal-cat" id="modal-cat"></div>
+      <div class="modal-stats" id="modal-stats"></div>
+      <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+//  PRODUCT DATA
+//  → Replace the `img` field with a real hosted URL for each
+//    product (e.g. from your SharePoint, OneDrive, or any CDN).
+//    Leave it as "" to show the placeholder icon instead.
+// ─────────────────────────────────────────────────────────────
+const products = [
+  { name:"White Hanging Heart T-Light Holder", cat:"Home Decor", rev:93767, price:2.89, orders:34128,
+    img:"https://giftsatpinkparrot.com/wp-content/uploads/2012/11/download-2.jpg" },
+  { name:"Postage", cat:"Stationery", rev:66710, price:37.89, orders:3002,
+    img:"https://tse2.mm.bing.net/th/id/OIP.IsQpNxDOpTxsMG2zLQ9MYwHaE3?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Assorted Colour Bird Ornament", cat:"Home Decor", rev:56331, price:1.68, orders:35215,
+    img:"https://tse2.mm.bing.net/th/id/OIP.BMNPpV9vRQrFKSN9jnm_LwHaHa?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Jumbo Bag Pink Polkadot", cat:"Accessories", rev:36437, price:2.02, orders:19692,
+    img:"https://www.hallmark.co.uk/cdn/shop/files/25555488.jpg?v=1691504323" },
+  { name:"Jam Making Set With Jars", cat:"Kitchen", rev:31611, price:4.18, orders:7905,
+    img:"https://m.media-amazon.com/images/I/81TCmNpx8DL._AC_SL1500_.jpg" },
+  { name:"Lunch Bag Red Retrospot", cat:"Kitchen", rev:27050, price:1.66, orders:17024,
+    img:"https://www.petit-bazaar.com/cdn/shop/products/rex-red-retrospot-lunch-bag-03_1100x.jpg?v=1476949747" },
+  { name:"Red Hanging Heart T-Light Holder", cat:"Home Decor", rev:22442, price:2.95, orders:7692,
+    img:"https://i.pinimg.com/236x/a7/5c/3f/a75c3fe704f7d6d32532e72b8ca40e1d--hanging-hearts-shabby.jpg?nii=t" },
+  { name:"Jumbo Storage Bag Suki", cat:"Accessories", rev:21182, price:2.03, orders:11179,
+    img:"https://i.pinimg.com/736x/b4/26/47/b42647d725cb250ad91be0867f9c9b2d.jpg" },
+  { name:"Gin + Tonic Diet Metal Sign", cat:"Home Decor", rev:21169, price:2.46, orders:9471,
+    img:"https://i.etsystatic.com/14671289/r/il/2aeb71/5798226373/il_1080xN.5798226373_m4ii.jpg" },
+  { name:"Jam Making Set Printed", cat:"Kitchen", rev:20721, price:1.47, orders:14708,
+    img:"https://www.harrodhorticultural.com/cache/product/350/350/jam-making-gift-set-1-2019128101.jpg" },
+  { name:"Alarm Clock Bakelike Green", cat:"Home Decor", rev:20719, price:3.79, orders:5598,
+    img:"https://i.pinimg.com/736x/a5/86/ff/a586ffd7927e79879494d446110cc423.jpg" },
+  { name:"Red Toadstool LED Night Light", cat:"Home Decor", rev:19570, price:1.66, orders:12689,
+    img:"https://www.rexlondon.com/sites/default/files/styles/square_800px/public/2023-04/21731-woodland-creatures-toadstool-night-light-min.png?_buster=Zu8-Z9iA&itok=3SE4rwoH" },
+  { name:"Jumbo Shopper Vintage Red Paisley", cat:"Accessories", rev:19517, price:2.03, orders:10148,
+    img:"https://tse4.mm.bing.net/th/id/OIP.mTQmDvgxQRN1XMhRZr2ifQHaHa?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Wooden Picture Frame White Finish", cat:"Home Decor", rev:19363, price:2.65, orders:8023,
+    img:"https://img.freepik.com/premium-photo/weathered-elegance-vintage-wood-picture-frame-white-painted-finish_956920-65224.jpg" },
+  { name:"Lunch Box I Love London", cat:"Kitchen", rev:18770, price:1.92, orders:10753,
+    img:"https://tse4.mm.bing.net/th/id/OIP.7GUM4eGnB75NEcidVIcwjAAAAA?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Alarm Clock Bakelike Pink", cat:"Home Decor", rev:18385, price:3.79, orders:5025,
+    img:"https://tse2.mm.bing.net/th/id/OIP.AW0ExRcNfA_SIyrkfqqhZgHaHa?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Jumbo Bag Pink Vintage Paisley", cat:"Accessories", rev:18040, price:2.04, orders:9666,
+    img:"https://images-na.ssl-images-amazon.com/images/I/81uRoLiTzTL._AC_SL1500_.jpg" },
+  { name:"Pack Of 72 Retrospot Cake Cases", cat:"Kitchen", rev:16235, price:0.55, orders:33386,
+    img:"https://www.onestop.co.uk/wp-content/uploads/74b02032-cb46-4f73-99a0-5d8eeb4db250.png" },
+  { name:"Home Building Block Word", cat:"Toys", rev:15439, price:6.02, orders:2622,
+    img:"https://image.shutterstock.com/image-illustration/childrens-brick-toy-font-letter-260nw-192146516.jpg" },
+  { name:"Hot Water Bottle Tea And Sympathy", cat:"Accessories", rev:15255, price:4.21, orders:3695,
+    img:"https://i.pinimg.com/originals/b0/d4/be/b0d4befb2f024424108f08c538b1a1ca.jpg" },
+  { name:"Wood 2 Drawer Cabinet White Finish", cat:"Home Decor", rev:13347, price:6.70, orders:2121,
+    img:"https://i5.walmartimages.com/seo/Home-Square-2-Drawer-Wood-Veneer-Cabinet-in-White-Set-of-2_edc358ba-1ce5-4fa7-b1f8-0630a1b620e6.8306f57fb94019349db6b17bd7e9d204.jpeg?odnHeight=573&odnWidth=573&odnBg=FFFFFF" },
+  { name:"Box Of Vintage Alphabet Blocks", cat:"Toys", rev:12884, price:11.13, orders:1282,
+    img:"https://i.pinimg.com/736x/b6/1a/31/b61a31522479062b66c5e46dc7ce4e32.jpg" },
+  { name:"Paper Chain Kit Retrospot", cat:"Toys", rev:11796, price:2.95, orders:4218,
+    img:"https://i.pinimg.com/originals/39/7c/20/397c2059e2d072f8ba56dcbf02c49378.jpg" },
+  { name:"Set 7 Babushka Nesting Boxes", cat:"Toys", rev:11687, price:8.40, orders:1527,
+    img:"https://tse1.mm.bing.net/th/id/OIP.n2CGRdPw8aIsIv26bOgENgHaGW?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Pack Of 60 Pink Paisley Cake Cases", cat:"Kitchen", rev:11555, price:0.55, orders:24129,
+    img:"https://tse1.mm.bing.net/th/id/OIP.jWvByfaxmoZxfdOrFqmTywAAAA?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Love Building Block Word", cat:"Toys", rev:11374, price:6.02, orders:1919,
+    img:"https://tse4.mm.bing.net/th/id/OIP.wnZjtaetmI0mtU6G-CQqRgHaFU?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Wood S/3 Cabinet Ant White Finish", cat:"Home Decor", rev:11093, price:8.57, orders:1335,
+    img:"https://tse4.mm.bing.net/th/id/OIP.z0GjYl_H1Ge0Ebr5Fq3F8QAAAA?cb=thfvnextfalcon&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { name:"Hand Warmer Union Jack", cat:"Accessories", rev:9462, price:2.08, orders:4704,
+    img:"https://i.pinimg.com/originals/93/db/7f/93db7f24b78239c251699cd83ce69ff0.jpg" },
+  { name:"Knitted Union Flag Hot Water Bottle", cat:"Accessories", rev:9255, price:4.00, orders:2451,
+    img:"https://i.pinimg.com/736x/29/61/18/2961182ffbf010547e81eff8620a252e.jpg" },
+  { name:"Edwardian Parasol Red", cat:"Accessories", rev:9002, price:5.92, orders:1621,
+    img:"https://static.wixstatic.com/media/6a9062_6ea3e5cdbaa94d5e95f2f0cd9b62962b~mv2.gif" }
+];
+
+const maxRev = Math.max(...products.map(p => p.rev));
+const cats = ["All", ...Array.from(new Set(products.map(p => p.cat))).sort()];
+let activeCat = "All";
+
+// Build pills
+const pillsEl = document.getElementById('pills');
+cats.forEach(c => {
+  const el = document.createElement('button');
+  el.className = 'pill' + (c === 'All' ? ' active' : '');
+  el.textContent = c === 'All' ? 'All categories' : c;
+  el.onclick = () => {
+    activeCat = c;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  };
+  pillsEl.appendChild(el);
+});
+
+function fmt(n) {
+  return n >= 1000 ? '$' + (n / 1000).toFixed(1) + 'K' : '$' + n.toLocaleString();
+}
+
+function badgeClass(cat) {
+  return 'badge badge-' + cat.replace(/ /g, '');
+}
+
+function placeholderSVG() {
+  return `<div class="card-img-placeholder">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    <span>No image</span>
+  </div>`;
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const sort = document.getElementById('sort').value;
+
+  let data = products.filter(p =>
+    (activeCat === 'All' || p.cat === activeCat) &&
+    p.name.toLowerCase().includes(q)
+  );
+
+  if (sort === 'rev')    data.sort((a, b) => b.rev - a.rev);
+  else if (sort === 'price')  data.sort((a, b) => b.price - a.price);
+  else if (sort === 'orders') data.sort((a, b) => b.orders - a.orders);
+  else data.sort((a, b) => a.name.localeCompare(b.name));
+
+  // KPIs
+  const totalRev = data.reduce((s, p) => s + p.rev, 0);
+  const totalOrders = data.reduce((s, p) => s + p.orders, 0);
+  const avgPrice = data.length ? data.reduce((s, p) => s + p.price, 0) / data.length : 0;
+  document.getElementById('kpi-strip').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Products</div><div class="kpi-val">${data.length}</div></div>
+    <div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-val">${fmt(Math.round(totalRev))}</div></div>
+    <div class="kpi"><div class="kpi-label">Orders</div><div class="kpi-val">${totalOrders.toLocaleString()}</div></div>
+    <div class="kpi"><div class="kpi-label">Avg price</div><div class="kpi-val">$${avgPrice.toFixed(2)}</div></div>
+  `;
+
+  document.getElementById('count-bar').textContent = `Showing ${data.length} product${data.length !== 1 ? 's' : ''}`;
+
+  const grid = document.getElementById('grid');
+  if (!data.length) {
+    grid.innerHTML = '<div class="no-results">No products match your search.</div>';
+    return;
+  }
+
+  grid.innerHTML = data.map((p, i) => {
+    const barW = Math.round((p.rev / maxRev) * 100);
+    const imgHtml = p.img
+      ? `<img class="card-img" src="${p.img}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+        + `<div class="card-img-placeholder" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>No image</span></div>`
+      : placeholderSVG();
+
+    return `<div class="card" onclick="openModal(${i})" data-idx="${i}">
+      ${imgHtml}
+      <div class="card-body">
+        <div class="card-top">
+          <span class="card-name">${p.name}</span>
+          <span class="${badgeClass(p.cat)}">${p.cat}</span>
+        </div>
+        <div class="card-rev">${fmt(p.rev)}</div>
+        <div class="card-meta">
+          <span>${p.orders.toLocaleString()} orders</span>
+          <span>$${p.price.toFixed(2)}/unit</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${barW}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // store filtered data for modal access
+  window._filtered = data;
+}
+
+function openModal(idx) {
+  const p = window._filtered ? window._filtered[idx] : products[idx];
+  if (!p) return;
+
+  document.getElementById('modal-name').textContent = p.name;
+  document.getElementById('modal-cat').textContent = p.cat;
+
+  const imgWrap = document.getElementById('modal-img-wrap');
+  if (p.img) {
+    imgWrap.innerHTML = `<div class="modal-img"><img src="${p.img}" alt="${p.name}" onerror="this.parentElement.innerHTML='<div class=modal-img-placeholder><svg viewBox=\\'0 0 24 24\\'><rect x=3 y=3 width=18 height=18 rx=2/><circle cx=8.5 cy=8.5 r=1.5/><polyline points=\\'21 15 16 10 5 21\\'/></svg></div>'"></div>`;
+  } else {
+    imgWrap.innerHTML = `<div class="modal-img-placeholder"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
+  }
+
+  document.getElementById('modal-stats').innerHTML = `
+    <div class="modal-stat"><div class="modal-stat-label">Total Revenue</div><div class="modal-stat-val">${fmt(p.rev)}</div></div>
+    <div class="modal-stat"><div class="modal-stat-label">Unit Price</div><div class="modal-stat-val">$${p.price.toFixed(2)}</div></div>
+    <div class="modal-stat"><div class="modal-stat-label">Total Orders</div><div class="modal-stat-val">${p.orders.toLocaleString()}</div></div>
+    <div class="modal-stat"><div class="modal-stat-label">Category</div><div class="modal-stat-val" style="font-size:14px">${p.cat}</div></div>
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+render();
+</script>
+</body>
+</html>
